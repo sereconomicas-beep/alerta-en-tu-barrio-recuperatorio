@@ -1,0 +1,30 @@
+244:   app.get('/api/locations/reverse', async (req, res) => {
+245:     try {
+246:       const lat = Number(req.query.lat);
+247:       const lng = Number(req.query.lng);
+248:       if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+249:         res.status(400).json({
+250:           error: 'Coordenadas inválidas. Indicá latitud y longitud numéricas.',
+251:         });
+252:         return;
+253:       }
+254:       if (lat < -56 || lat > -21 || lng < -74 || lng > -53) {
+255:         res.status(400).json({
+256:           error: 'Coordenadas fuera del rango geográfico admitido por la aplicación.',
+257:         });
+258:         return;
+259:       }
+260:       const location = await reverseGeocodeLocation(lat, lng);
+261:       res.json({ location });
+262:     } catch (err) {
+263:       if (err instanceof LocationValidationError) {
+264:         res.status(400).json({ error: err.message });
+265:         return;
+266:       }
+267:       console.error('[api/locations/reverse] Error interno:', err);
+268:       res.status(502).json({
+269:         error: 'No se pudo resolver la ubicación geográfica en este momento.',
+270:       });
+271:     }
+272:   });
+273: 

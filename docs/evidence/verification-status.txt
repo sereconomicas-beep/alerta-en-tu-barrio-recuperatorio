@@ -1,0 +1,30 @@
+Estado de verificación de esta edición
+Fecha: 27/11/2026
+Rol ejecutor: @verificador (bajo AGENTS.md)
+
+1. Compilación y chequeo de tipos:
+   Comando: npx.cmd tsc --noEmit
+   Resultado: EXIT 0 (0 errores de tipos)
+
+2. Suite de pruebas automatizadas:
+   Comando: npx.cmd vitest run (ejecutado fuera del sandbox para permitir binding local de Supertest en 127.0.0.1)
+   Resultado: EXIT 0 — 9/9 archivos aprobados, 37/37 tests aprobados (duración 3.16s)
+
+   Detalle observado:
+   - tests/mapClustering.test.ts (3 tests) ✓
+   - tests/enre.test.ts (4 tests) ✓
+   - tests/civicAgent.test.ts (6 tests) ✓
+   - tests/mapBaseLayers.test.ts (3 tests) ✓
+   - tests/officialAdaptersResilience.test.ts (3 tests) ✓
+   - tests/mapSymbology.test.ts (5 tests) ✓
+   - tests/smnWeatherAndWorks.test.ts (5 tests) ✓
+   - tests/trenes.test.ts (3 tests) ✓
+   - tests/expressSecurity.test.ts (5 tests) ✓
+
+   Nota sobre entorno sandbox:
+   En el sandbox restringido sin red/sockets, tests/expressSecurity.test.ts falla 4/5 casos con "Error: connect EACCES 127.0.0.1:<port>" porque Supertest abre un socket loopback local; fuera del sandbox pasan los 5/5 tests de expressSecurity.test.ts.
+
+3. Pendiente de ejecución humana:
+   - Pruebas manuales interactivas en navegador (docs/PRUEBAS_MANUALES.md).
+   - Capturas de pantalla y video de recorrido (09-video-recorrido.mp4) o URL pública activa.
+   - Validación de TRUST_PROXY_HOPS en el hosting definitivo de producción.

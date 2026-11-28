@@ -1,0 +1,57 @@
+=== metadata.json ===
+1: {
+2:   "name": "Alerta en tu Barrio",
+3:   "description": "Plataforma de información local para localidades de Argentina: alertas y novedades de fuentes oficiales, mapa interactivo, servicios y lugares cercanos, con cobertura y estado de cada fuente visibles.",
+4:   "requestFramePermissions": [],
+5:   "majorCapabilities": [
+6:     "Selección manual de ubicación y consulta opcional por GPS",
+7:     "Alertas, noticias y servicios según cobertura jurisdiccional",
+8:     "Mapa interactivo y directorio de lugares públicos y servicios",
+9:     "Transparencia sobre fuente, cobertura, método y última consulta",
+10:     "Asistente cívico con herramientas sobre fuentes oficiales"
+11:   ]
+12: }
+13: 
+
+=== src/components/InicioView.tsx (aviso de alcance + Asistente Cívico) ===
+238:   return (
+239:     <div className="space-y-6">
+240:       <aside
+241:         className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
+242:         aria-label="Qué ofrece Alerta en tu Barrio"
+243:       >
+244:         <div className="flex items-start gap-2.5">
+245:           <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+246:           <div className="space-y-1">
+247:             <p className="text-xs font-semibold text-slate-900">
+248:               Información local reunida desde fuentes oficiales
+249:             </p>
+250:             <p className="text-xs leading-relaxed text-slate-600">
+251:               Reunimos avisos, servicios y lugares aplicables a tu ubicación, mostrando quién publica cada dato y cuándo se consultó. No recibimos denuncias ni gestionamos reclamos: para emergencias, utilizá los canales oficiales correspondientes.
+252:             </p>
+253:           </div>
+254:         </div>
+255:       </aside>
+256:       {/* Banner when consulting another city without changing primary location */}
+...
+385:                 {infoCount === 1 ? 'novedad' : 'novedades'}
+386:               </span>
+387:             </button>
+388:           </div>
+389:         </div>
+390:       </section>
+391:       <NeighborhoodAssistant
+392:      location={effectiveLocation}
+393:      onExecuteNavigation={(action) => {
+394:        if (onAgentNavigate) {
+395:          onAgentNavigate(action);
+396:        } else if (action.severityFilter) {
+397:          onOpenAlertsWithSeverity(action.severityFilter);
+398:        } else {
+399:          onNavigate(action.targetSection);
+400:        }
+401:      }}
+402:    />
+403: 
+404:       {/* Bloque Clima: Resumen de alertas meteorológicas oficiales (SMN) */}
+405:       <section aria-label="Resumen de alertas meteorológicas oficiales" className="space-y-2.5">

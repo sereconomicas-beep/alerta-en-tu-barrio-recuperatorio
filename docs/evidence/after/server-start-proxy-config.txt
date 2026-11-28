@@ -1,0 +1,30 @@
+=== server.ts ===
+13: async function startServer() {
+14:   const port = Number(process.env.PORT) || 3000;
+15:   const isProd = process.env.NODE_ENV === 'production';
+16:   const configuredProxyHops = Number(
+17:     process.env.TRUST_PROXY_HOPS ?? (isProd ? 1 : 0)
+18:   );
+19:   const trustProxyHops =
+20:     Number.isInteger(configuredProxyHops) && configuredProxyHops > 0
+21:       ? configuredProxyHops
+22:       : false;
+23:   const app = createServerApp({ trustProxyHops });
+24: 
+25:   if (!isProd) {
+26:     const { createServer: createViteServer } = await import('vite');
+27:     const vite = await createViteServer({
+28:       server: { middlewareMode: true },
+29:       appType: 'spa',
+30:     });
+
+=== .env.example ===
+15: GCBA_TRANSPORTE_CLIENT_ID=""
+16: GCBA_TRANSPORTE_CLIENT_SECRET=""
+17: 
+18: # TRUST_PROXY_HOPS: Cantidad de saltos de proxy inverso confiables para Express.
+19: # En desarrollo local debe mantenerse en 0; en producción suele ser 1 detrás de un proxy.
+20: TRUST_PROXY_HOPS=0
+21: 
+22: 
+23: 

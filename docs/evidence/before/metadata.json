@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix Alerta en tu Barrio",
+  "description": "Plataforma de información local para Virreyes, San Fernando: alertas vecinales, mapa interactivo, comercios y zonas de interés.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

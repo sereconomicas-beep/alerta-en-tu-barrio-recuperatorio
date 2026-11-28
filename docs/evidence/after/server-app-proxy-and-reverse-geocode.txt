@@ -1,0 +1,21 @@
+76: 
+77: export interface CreateServerAppOptions {
+78:   apiRateLimitMax?: number;
+79:   apiRateLimitWindowMs?: number;
+80:   enableRateLimit?: boolean;
+81:   /** Number of trusted reverse-proxy hops. Disabled by default for local/direct access. */
+82:   trustProxyHops?: number | false;
+83: }
+84: 
+85: export function createServerApp(options: CreateServerAppOptions = {}) {
+86:   const app = express();
+87: 
+88:   app.set('trust proxy', options.trustProxyHops ?? false);
+89:   app.disable('x-powered-by');
+90: 
+91:   app.use(
+92:     helmet({
+93:       frameguard: false,
+94:       crossOriginEmbedderPolicy: false,
+95:       crossOriginOpenerPolicy: false,
+96:       crossOriginResourcePolicy: { policy: 'cross-origin' },

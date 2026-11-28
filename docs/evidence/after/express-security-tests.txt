@@ -1,0 +1,96 @@
+=== tests/expressSecurity.test.ts ===
+38:   it('does not trust forwarded client IP headers unless proxy hops are configured', () => {
+39:     expect(
+40:       createServerApp({ enableRateLimit: false }).get('trust proxy')
+41:     ).toBe(false);
+42:     expect(
+43:       createServerApp({
+44:         enableRateLimit: false,
+45:         trustProxyHops: 1,
+46:       }).get('trust proxy')
+47:     ).toBe(1);
+48:   });
+49: 
+50:   it('validates /api/feed and /api/locations/reverse inputs safely', async () => {
+51:     const app = createServerApp({ enableRateLimit: false });
+52: 
+53:     const feedRes = await request(app).get('/api/feed');
+54:     expect(feedRes.status).toBe(400);
+55:     expect(feedRes.body.error).toBeTypeOf('string');
+56: 
+57:     const revRes = await request(app).get('/api/locations/reverse?lat=abc&lng=-58.5');
+58:     expect(revRes.status).toBe(400);
+59:     expect(revRes.body.error).toContain('Coordenadas inválidas');
+60: 
+61:     const outOfRangeRes = await request(app).get(
+62:       '/api/locations/reverse?lat=40.7&lng=-74'
+63:     );
+64:     expect(outOfRangeRes.status).toBe(400);
+65:     expect(outOfRangeRes.body.error).toContain(
+66:       'fuera del rango geográfico admitido'
+67:     );
+68: 
+69:     const notFoundRes = await request(app).get('/api/does-not-exist');
+70:     expect(notFoundRes.status).toBe(404);
+71:     expect(notFoundRes.body.error).toBeTypeOf('string');
+72:   });
+73: 
+74:   it('enforces API rate limit and exposes standard RateLimit headers', async () => {
+75:     const app = createServerApp({
+76:       enableRateLimit: true,
+77:       apiRateLimitMax: 2,
+78:       apiRateLimitWindowMs: 60_000,
+79:     });
+80: 
+81:     const first = await request(app).get('/api/health');
+82:     expect(first.status).toBe(200);
+83:     expect(first.headers['ratelimit']).toBeDefined();
+84: 
+85:     const second = await request(app).get('/api/health');
+86:     expect(second.status).toBe(200);
+87: 
+88:     const third = await request(app).get('/api/health');
+89:     expect(third.status).toBe(429);
+90:     expect(third.body.error).toContain('Demasiadas consultas');
+91:   });
+92: 
+93:   it('SEC-02: distinguishes user validation errors (400) from upstream failures (502) without leaking internal details', async () => {
+94:     const app = createServerApp({ enableRateLimit: false });
+95: 
+96:     // 1. User input validation error -> 400 with controlled message
+97:     const invalidPartidoRes = await request(app).get(
+98:       '/api/locations/partidos?provinceId=INVALID_ID'
+99:     );
+100:     expect(invalidPartidoRes.status).toBe(400);
+101:     expect(invalidPartidoRes.body.error).toContain('Código de provincia inválido');
+102: 
+103:     // 2. Upstream Georef failure -> 502 without leaking internal network error details
+104:     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+105:     vi.spyOn(locations, 'getProvinces').mockRejectedValueOnce(
+106:       new Error('connect ECONNREFUSED 10.24.19.8:443 internal-georef-node')
+107:     );
+108: 
+109:     const upstreamFailRes = await request(app).get('/api/locations/provinces');
+110:     expect(upstreamFailRes.status).toBe(502);
+111:     expect(upstreamFailRes.body.error).toBe(
+112:       'No se pudieron obtener las provincias en este momento.'
+113:     );
+114:     expect(upstreamFailRes.body.detail).toBeUndefined();
+115:     expect(JSON.stringify(upstreamFailRes.body)).not.toContain('ECONNREFUSED');
+116:     expect(JSON.stringify(upstreamFailRes.body)).not.toContain('10.24.19.8');
+117:     expect(consoleSpy).toHaveBeenCalled();
+118: 
+119:     // 3. /api/feed internal failure -> 502 without leaking stack or internal detail field
+120:     vi.spyOn(sources, 'getCivicFeed').mockRejectedValueOnce(
+121:       new Error('SQLITE_CANTOPEN: /var/private/cache.db')
+122:     );
+123: 
+124:     const feedFailRes = await request(app).get(
+125:       '/api/feed?localidadName=Tigre&partidoName=Tigre&provinceId=06&provinceName=Buenos%20Aires&lat=-34.42&lng=-58.57'
+126:     );
+127:     expect(feedFailRes.status).toBe(502);
+128:     expect(feedFailRes.body.detail).toBeUndefined();
+129:     expect(JSON.stringify(feedFailRes.body)).not.toContain('SQLITE_CANTOPEN');
+130:     expect(JSON.stringify(feedFailRes.body)).not.toContain('/var/private');
+131:   });
+132: });

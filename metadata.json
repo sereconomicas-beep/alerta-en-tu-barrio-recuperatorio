@@ -1,0 +1,12 @@
+{
+  "name": "Alerta en tu Barrio",
+  "description": "Plataforma de información local para localidades de Argentina: alertas y novedades de fuentes oficiales, mapa interactivo, servicios y lugares cercanos, con cobertura y estado de cada fuente visibles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "Selección manual de ubicación y consulta opcional por GPS",
+    "Alertas, noticias y servicios según cobertura jurisdiccional",
+    "Mapa interactivo y directorio de lugares públicos y servicios",
+    "Transparencia sobre fuente, cobertura, método y última consulta",
+    "Asistente cívico con herramientas sobre fuentes oficiales"
+  ]
+}
